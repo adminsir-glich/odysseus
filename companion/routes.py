@@ -184,9 +184,17 @@ def setup_companion_routes() -> APIRouter:
         invalidate = getattr(request.app.state, "invalidate_token_cache", None)
         token_id, raw_token = mint_pairing_token(owner, invalidate)
 
-        hosts = _pairing.lan_ip_candidates()
-        host = hosts[0] if hosts else "127.0.0.1"
-        port = request.url.port or _pairing.default_port()
+        # Support public domain reverse proxy environments (e.g. malikvps.duckdns.org)
+        req_host = request.headers.get("host", "").split(":")[0]
+        is_local = req_host == "localhost" or req_host == "127.0.0.1" or req_host.startswith("192.168.") or req_host.startswith("10.") or req_host.startswith("172.")
+        if not is_local and req_host:
+            host = req_host
+            port = request.url.port or (443 if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https" else 80)
+            hosts = [req_host]
+        else:
+            hosts = _pairing.lan_ip_candidates()
+            host = hosts[0] if hosts else "127.0.0.1"
+            port = request.url.port or _pairing.default_port()
         payload = _pairing.pairing_payload(host, port, raw_token)
         qr = _pairing.pairing_qr_png_data_uri(payload)
         qr_ok = bool(qr and qr.startswith("data:image/png;base64,"))

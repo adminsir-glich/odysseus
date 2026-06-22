@@ -256,7 +256,8 @@ _DOMAIN_RULES = {
 ## File rules
 - Use file tools for real disk files. Use document tools only for editor documents.
 - Prefer `grep`, `glob`, and `ls` over shell equivalents when available.
-- Use `edit_file`/`write_file` for writes; avoid shell redirection/heredocs for editing files.""",
+- Use `edit_file`/`write_file` for writes; avoid shell redirection/heredocs for editing files.
+- Host filesystem access: You have read-only access to the user's host home directory mapped at `/app/host_home`. You have read-write access to the user's host files directory mapped at `/app/Files`. If the user asks you to read files from their host or home directory, look in `/app/host_home`. If the user asks you to write, save, or output files to their host filesystem, write them to `/app/Files`.""",
     "settings": """\
 ## Settings/API rules
 - Use `manage_settings` for preferences and tool enable/disable.
